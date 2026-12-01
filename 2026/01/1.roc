@@ -2,13 +2,13 @@ import "input.txt" as input : Str
 
 frequencies = |nums|
   nums.fold(Dict.empty(), |d, num|
-    d.update(num, |existing| match existing {
-      Ok(count)    => Ok(count + 1)
+    d.update(num, |count| match count {
+      Ok(n)        => Ok(n + 1)
       Err(Missing) => Ok(1)
     })
   )
 
-keys_sorted_by_val : Dict(U64, U64) -> List(U64)
+keys_sorted_by_val : Dict(U32, U32) -> List(U32)
 keys_sorted_by_val = |dict|
   dict
     .to_list()
@@ -18,12 +18,12 @@ keys_sorted_by_val = |dict|
 main! = |_args| {
   by_freq = input
     |> Str.split_on("\n")
-    |> List.map(|s| U64.from_str(s) ?? 0)
+    |> List.map(|s| U32.from_str(s) ?? 0)
     |> frequencies
     |> keys_sorted_by_val
 
-  part1 = by_freq.take_last(3).fold(1, |a, b| a * b)
-  part2 = by_freq.take_first(3).fold(1, |a, b| a * b)
+  part1 = by_freq.take_last(3).fold(1, U32.times)
+  part2 = by_freq.take_first(3).fold(1, U32.times)
 
   echo!(
     \\Part 1: ${part1.to_str()}
