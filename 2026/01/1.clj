@@ -5,7 +5,7 @@
 
 (->> (parse-input (lines dec-num))
      frequencies
-     (sort-by second)
+     (sort-by last)
      (map first)
      (tee
       [#(->> % reverse (take 3) (apply *) (println "Part 1:"))
