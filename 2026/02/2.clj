@@ -12,9 +12,7 @@
 
 (let [prog (parse-input (many letter))
       pattern (cycle "roygbv")
-      sorted-prog (sort-by
-                   #(index-of "rvbgyo" %)
-                   prog)]
+      sorted-prog (sort-by (partial index-of "rvbgyo") prog)]
 
   (println "Part 1:" (walk prog pattern))
   (println "Part 2:" (walk sorted-prog pattern)))
