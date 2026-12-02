@@ -5,9 +5,9 @@
 
 (defn walk [waypoints pattern]
   (loop [distance 0 [waypoint & rest] waypoints [_first & pattern] pattern]
-    (let [i (.indexOf pattern waypoint)]
-      (if (empty? rest)
-        (+ i 1 distance)
+    (if (nil? waypoint)
+      distance
+      (let [i (.indexOf pattern waypoint)]
         (recur (+ i 1 distance) rest (drop i pattern))))))
 
 (let [prog (parse-input (many letter))
