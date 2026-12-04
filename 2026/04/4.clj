@@ -11,23 +11,18 @@
        (apply zip)
        (every? only-one)))
 
-(defn pattern-length [start-at code]
-  (if (only-one code)
-    1
-    (loop [len start-at]
-      (if (pattern-fits code len)
-        len
-        (if (= len (count code))
-          ##Inf
-          (recur (inc len)))))))
+(defn pattern-length [code]
+  (->> (range)
+       (map inc)
+       (filter #(pattern-fits code %))
+       first))
 
-(time
- (let [codes (parse-input (lines (many (<|> letter (sym* \?)))))]
-   (->> codes
-        (map (partial pattern-length 1))
-        (apply +)
-        (println "Part 1:"))
-   (->> codes
-        flatten
-        (pattern-length 1)
-        (println "Part 2:"))))
+(let [codes (parse-input (lines (many (<|> letter (sym* \?)))))]
+  (->> codes
+       (map pattern-length)
+       (apply +)
+       (println "Part 1:"))
+  (->> codes
+       flatten
+       pattern-length
+       (println "Part 2:")))
