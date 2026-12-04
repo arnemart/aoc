@@ -1,44 +1,33 @@
 (ns aoc.2026.04.4
-  (:require [aoc.common :refer [parse-input lines]]
+  (:require [aoc.common :refer [parse-input lines zip]]
             [blancas.kern.core :refer [many <|> letter sym*]]))
 
-(defn repeats-work [char code pos len]
-  (if (or (= char (nth code pos))
-          (= \? (nth code pos)))
-    (if (>= (- (count code) len) (inc pos))
-      (recur char (drop len code) pos len)
-      true)
-    false))
+(defn only-one [pattern]
+  (->> pattern set (filter #(not= \? %)) count (>= 1)))
 
-(defn pattern-can-work [code len]
-  (let [pattern (take len code)]
-    (->> pattern
-         (map-indexed
-          (fn [i c]
-            (or (= \? c)
-                (repeats-work c code i len))))
-         (every? true?))))
+(defn pattern-fits [code len]
+  (->> code
+       (partition len)
+       (apply zip)
+       (every? only-one)))
 
-(defn pattern-length [code]
-  (let [unique-letters (->> code (filter #(not= \? %)) set count)]
-    (if (<= unique-letters 1)
-      1
-      (loop [len 2]
-        (if (pattern-can-work code len)
-          len
-          (if (= len (count code))
-              ##Inf
-              (recur (inc len))))))))
+(defn pattern-length [start-at code]
+  (if (only-one code)
+    1
+    (loop [len start-at]
+      (if (pattern-fits code len)
+        len
+        (if (= len (count code))
+          ##Inf
+          (recur (inc len)))))))
 
 (time
  (let [codes (parse-input (lines (many (<|> letter (sym* \?)))))]
    (->> codes
-        (map pattern-length)
+        (map (partial pattern-length 1))
         (apply +)
-        (println "Part 1:")
-        )
-
+        (println "Part 1:"))
    (->> codes
         flatten
-        pattern-length
+        (pattern-length 1)
         (println "Part 2:"))))
