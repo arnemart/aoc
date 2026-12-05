@@ -30,26 +30,25 @@
         (apply + seen)
         (recur next-seen)))))
 
-(time
- (let [buttons
-       (parse-input
-        (sep-by1 space
-                 (between (sym* \[) (sym* \])
-                          (<|> (<$> (fn [[v1 _ v2]] {:type :swap :v1 v1 :v2 v2})
-                                    (<:> (<*> dec-num (token* "->") dec-num)))
-                               (<$> (fn [[s v]] {:type s :v v})
-                                    (<*> (<|> (sym* \*) (sym* \/)) dec-num))
-                               (<$> (fn [v] {:type :append :v v})
-                                    dec-num)
-                               (<$> (fn [v] {:type v})
-                                    (<|> (token* "oct") (token* "bksp")))))))]
-   (->> (range 1 4)
-        (mapcat #(combo/selections buttons %))
-        (map press-many-buttons)
-        set
-        (apply +)
-        (println "Part 1:"))
-   
-   (->> buttons
-        keep-pressing
-        (println "Part 2:"))))
+(let [buttons
+      (parse-input
+       (sep-by1 space
+                (between (sym* \[) (sym* \])
+                         (<|> (<$> (fn [[v1 _ v2]] {:type :swap :v1 v1 :v2 v2})
+                                   (<:> (<*> dec-num (token* "->") dec-num)))
+                              (<$> (fn [[s v]] {:type s :v v})
+                                   (<*> (<|> (sym* \*) (sym* \/)) dec-num))
+                              (<$> (fn [v] {:type :append :v v})
+                                   dec-num)
+                              (<$> (fn [v] {:type v})
+                                   (<|> (token* "oct") (token* "bksp")))))))]
+  (->> (range 1 4)
+       (mapcat #(combo/selections buttons %))
+       (map press-many-buttons)
+       set
+       (apply +)
+       (println "Part 1:"))
+  
+  (->> buttons
+       keep-pressing
+       (println "Part 2:")))
