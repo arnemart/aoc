@@ -4,7 +4,7 @@
             [clojure.core.match :refer [match]]
             [clojure.math.combinatorics :as combo]
             [clojure.set :refer [union]]
-            [clojure.string :as str :refer [includes?]]))
+            [clojure.string :as str]))
 
 (defn press-button [val button]
   (let [next-val
@@ -22,32 +22,24 @@
 (defn press-many-buttons [buttons]
   (reduce press-button 0 buttons))
 
-(defn next-button [all-buttons {buttons :buttons current :current seen :seen}]
-  (->> all-buttons
-       (filter #(match %
-                  {:type :append}      (< current 1000)
-                  {:type \* :v v}      (< (* v current) 9999)
-                  {:type \/}           (> current 0)
-                  {:type "oct"}        (not= current 0)
-                  {:type "bksp"}       (>= current 10)
-                  {:type :swap :v1 v1} (includes? (str current) (str v1))))
-       (filter #(not (contains? seen (press-button current %))))
-       (map (fn [btn]
-              (let [val (press-button current btn)]
-                {:buttons (concat [btn] buttons)
-                 :current val :seen (conj seen val)})))))
+(defn next-button [buttons seen {current :current}]
+  (->> buttons
+       (map (partial press-button current))
+       (filter #(and (< % 10000) (not (contains? seen %))))
+       (map (fn [val]
+              {:current val :seen (conj seen val)}))))
 
-(defn next-buttons [all-buttons states]
-  (->> states
-       (mapcat (partial next-button all-buttons))))
-
-(defn keep-pressing [all-buttons]
-  (loop [states [{:buttons [] :current 0 :seen #{0}}] all-seen #{0}]
-    (let [next-states (next-buttons all-buttons states)
-          next-seen (->> next-states (map :seen) (reduce union))]
-      (if (= (count all-seen) (count next-seen))
-        (apply + all-seen)
-        (recur (->> next-states (map #(assoc % :seen all-seen))) next-seen)))))
+(defn keep-pressing [buttons]
+  (loop [states [{:current 0}] seen #{0}]
+    (let [next-states (->> states
+                           (mapcat (partial next-button buttons seen)))
+          next-seen (->> next-states
+                         (map :seen)
+                         (reduce union)
+                         (union seen))]
+      (if (= (count seen) (count next-seen))
+        (apply + seen)
+        (recur next-states next-seen)))))
 
 (time
  (let [buttons
@@ -61,8 +53,7 @@
                                (<$> (fn [v] {:type :append :v v})
                                     dec-num)
                                (<$> (fn [v] {:type v})
-                                    (<|> (token* "oct") (token* "bksp"))))
-                          )))]
+                                    (<|> (token* "oct") (token* "bksp")))))))]
    (->> (range 1 4)
         (mapcat #(combo/selections buttons %))
         (map press-many-buttons)
