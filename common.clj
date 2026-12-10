@@ -5,7 +5,7 @@
                               optional return sep-by space sym* value]]
    [clojure.java.io :refer [file]]
    [clojure.pprint :refer [pprint]]
-   [clojure.string :as str]) 
+   [clojure.string :as str])
   (:import
    [java.awt Color]
    [java.awt.image BufferedImage]
@@ -26,9 +26,9 @@
    (read-input-str :test test :use-test use-test)
    (str/split split-with)))
 
-(defn parse-input [parser & {:keys [test use-test state] :or {test nil use-test true state {}}}] 
+(defn parse-input [parser & {:keys [test use-test state] :or {test nil use-test true state {}}}]
   (value parser
-   (read-input-str :test test :use-test use-test) nil state))
+         (read-input-str :test test :use-test use-test) nil state))
 
 (def get-img-dir
   (memoize
@@ -90,7 +90,7 @@
   (let [m (re-matcher pattern string)]
     ((fn step []
        (when (. m find)
-         (cons {:match (. m group) 
+         (cons {:match (. m group)
                 :start (. m start)
                 :end (. m end)} (lazy-seq (step))))))))
 
@@ -110,7 +110,7 @@
        (map (fn [[v1 v2]] (abs (- v1 v2))))
        sum))
 
-(defn binsearch 
+(defn binsearch
   "Returns the lowest number for which check returns true."
   [check from to]
   (if (= from to)
@@ -122,7 +122,7 @@
 
 ;; Parsers
 (defn lines [p] (sep-by new-line* p))
-(defn comma-or-space-sep [p] (sep-by (<|> (<*> (sym* \,) (many space)) 
+(defn comma-or-space-sep [p] (sep-by (<|> (<*> (sym* \,) (many space))
                                           (<*> (optional (sym* \,)) (many1 space))) p))
 (def digit-num (<$> #(Character/digit % 10) digit))
 (def dec-num- (<$> (fn [[d n]] (if d (- n) n)) (<*> (optional (sym* \-)) dec-num)))

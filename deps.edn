@@ -1,5 +1,5 @@
 {:paths ["."]
- :aliases {:dev {:jvm-opts ["-Djdk.attach.allowAttachSelf"]}}
+ :aliases {:dev {:jvm-opts ["-Djdk.attach.allowAttachSelf" "-Xmx24g"]}}
  :deps
  {org.clojure/clojure {:mvn/version "1.11.1"}
   medley/medley {:mvn/version "1.4.0"}
