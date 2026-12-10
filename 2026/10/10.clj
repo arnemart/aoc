@@ -8,9 +8,8 @@
        (map (fn [p] [p (get labyrinth p)]))
        (map #(if (and (some? (last %))
                       (not= \# (last %)))
-               %
-               [[y x] \@]))
-       (map first)))
+               (first %)
+               [y x]))))
 
 (defn find-neighbors [labyrinth p]
   (->> (find-neighbors-or-same labyrinth p)
@@ -42,14 +41,14 @@
 
 (defn find-broadcast-paths [labyrinth]
   (let [robots (find-things \@ labyrinth)
-        shelters (find-things \S labyrinth)]
+        shelters (find-things \S labyrinth)
+        find-path' (memoize (partial find-path labyrinth))]
     (:cost (astar :start robots
                   :is-end (fn [robots] (every? #(= \S (get labyrinth %)) robots))
                   :get-neighbors (partial find-broadcast-neighbors labyrinth)
                   :heuristic (fn [robots]
                                (->> robots
-                                    (map-indexed #(find-path labyrinth %2
-                                                             (nth shelters %1)))
+                                    (map-indexed #(find-path' %2 (nth shelters %1)))
                                     (apply max)))))))
 
 (let [labyrinths (->> (read-input :split-with #"\n\n")
